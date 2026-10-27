@@ -1,376 +1,415 @@
-# 📋 Student Report Card Management System
+# Student Report Card Management System
 
-A **C++ console application** for managing student academic records. Built using file handling (binary files) to persistently store, retrieve, update, and delete student data with automatic grade calculation.
-
----
-
-## 📌 Table of Contents
-
-- [Features](#features)
-- [Project Structure](#project-structure)
-- [How It Works](#how-it-works)
-- [Grade Calculation](#grade-calculation)
-- [How to Compile & Run](#how-to-compile--run)
-- [Menu Navigation](#menu-navigation)
-- [Input / Output Examples](#input--output-examples)
-  - [1. Adding a Student Record](#1-adding-a-student-record)
-  - [2. Displaying All Records](#2-displaying-all-records)
-  - [3. Searching a Student by Roll Number](#3-searching-a-student-by-roll-number)
-  - [4. Modifying a Student Record](#4-modifying-a-student-record)
-  - [5. Deleting a Student Record](#5-deleting-a-student-record)
-  - [6. Viewing Class Result (Tabular)](#6-viewing-class-result-tabular)
-- [Data Storage](#data-storage)
-- [Author](#author)
+A **C++ console application** that manages student academic records using binary file handling. Records are stored permanently in `student.dat` and survive between program runs.
 
 ---
 
-## ✨ Features
+## Features
 
-| Feature | Description |
-|---|---|
-| ➕ Create Record | Add a new student with marks in 5 subjects |
-| 📄 Display All | View all stored student records |
-| 🔍 Search Record | Look up a student by roll number |
-| ✏️ Modify Record | Update any existing student's details |
-| 🗑️ Delete Record | Remove a student record permanently |
-| 📊 Class Result | View all students in a formatted tabular report |
-| 🎓 Auto Grading | Automatically calculate percentage and grade |
+| # | Feature | Description |
+|---|---|---|
+| 1 | Create Record | Add a new student with marks in 5 subjects |
+| 2 | Display All | View all stored student records |
+| 3 | Search by Roll No | Look up a student by roll number |
+| 4 | Search by Name | Case-insensitive partial name search |
+| 5 | Modify Record | Update an existing student's details |
+| 6 | Delete Record | Remove a student record permanently |
+| 7 | Class Result | Tabular view of all students |
+| 8 | Class Statistics | Topper, avg %, pass/fail count, grade distribution, subject-wise toppers |
+| 9 | Sort Records | Sort by Percentage / Name / Roll Number using Bubble Sort |
+| 10 | Export Report | Save full class report to `student_report.txt` |
+| 11 | Input Validation | Marks must be between 0 and 100 |
+| 12 | Duplicate Check | Prevents two students from sharing the same roll number |
+| 13 | Password Protection | Entry/Edit menu requires admin password (`admin123`) with `*` masking |
+| 14 | Auto Grade Calculation | Percentage and grade calculated automatically on save |
 
 ---
 
-## 🗂️ Project Structure
+## Project Structure
 
 ```
 Student-Report-Card-Management-System/
-├── student-report-card-project.cpp   # Main source code
+├── student-report-card-project.cpp   # Source code (~900 lines)
+├── student_report.exe                 # Compiled executable (after build)
 ├── student.dat                        # Binary data file (auto-created at runtime)
-└── readme.md                          # Project documentation
+├── student_report.txt                 # Exported text report (created on export)
+└── readme.md
 ```
 
 ---
 
-## ⚙️ How It Works
+## How to Compile and Run
 
-The program uses a `student` class that stores:
+### Requirements
+- Windows OS
+- MinGW / g++ compiler
 
-| Field | Type | Description |
-|---|---|---|
-| `rollno` | `int` | Unique student roll number |
-| `name` | `char[50]` | Student name (up to 50 characters) |
-| `p_marks` | `int` | Physics marks (out of 100) |
-| `c_marks` | `int` | Chemistry marks (out of 100) |
-| `m_marks` | `int` | Maths marks (out of 100) |
-| `e_marks` | `int` | English marks (out of 100) |
-| `cs_marks` | `int` | Computer Science marks (out of 100) |
-| `per` | `double` | Calculated percentage |
-| `grade` | `char` | Calculated grade (A / B / C / F) |
+### Step 1 — Compile
 
-All records are saved as binary data to `student.dat` using `fstream`.
+Open PowerShell or Command Prompt in the project folder:
+
+```powershell
+g++ student-report-card-project.cpp -o student_report.exe
+```
+
+### Step 2 — Run
+
+```powershell
+.\student_report.exe
+```
+
+Or simply **double-click `student_report.exe`** in File Explorer.
+
+> The data file `student.dat` is created automatically when you add the first record.  
+> Admin password for Entry/Edit menu: **`admin123`**
 
 ---
 
-## 🎓 Grade Calculation
-
-The grade is automatically calculated based on the average percentage across all 5 subjects:
+## Grade Calculation
 
 | Percentage | Grade |
 |---|---|
-| ≥ 60% | **A** |
-| ≥ 50% | **B** |
-| ≥ 33% | **C** |
-| < 33% | **F** (Fail) |
+| >= 60% | A |
+| >= 50% | B |
+| >= 33% | C |
+| < 33%  | F (Fail) |
 
-> **Formula:** `percentage = (Physics + Chemistry + Maths + English + CS) / 5.0`
-
----
-
-## 🚀 How to Compile & Run
-
-### Using g++ (MinGW / GCC)
-```bash
-g++ student-report-card-project.cpp -o student_report
-./student_report
-```
-
-### Using an IDE
-Open `student-report-card-project.cpp` in any C++ IDE (Code::Blocks, Dev-C++, Visual Studio) and run it directly.
-
-> **Note:** The binary data file `student.dat` is created automatically in the working directory when you first add a student record.
+**Formula:** `percentage = (Physics + Chemistry + Maths + English + CS) / 5.0`
 
 ---
 
-## 🗺️ Menu Navigation
+## Menu Reference
 
+### Splash Screen (on startup)
 ```
-STUDENT
- REPORT CARD
-  PROJECT
+        STUDENT
+      REPORT CARD
+        PROJECT
 
-MADE BY : Poonam Mahawar
-COLLEGE : IIIT Bhagalpur
-[Press ENTER to continue]
+  MADE BY : Poonam Mahawar
+  COLLEGE : IIIT Bhagalpur
 
-        MAIN MENU
-
-    01. RESULT MENU
-    02. ENTRY/EDIT MENU
-    03. EXIT
-
-    Please Select Your Option (1-3):
+  Press ENTER to continue...
 ```
 
-### Entry/Edit Menu
+### Main Menu
 ```
-        ENTRY MENU
+  MAIN MENU
 
-    1. CREATE STUDENT RECORD
-    2. DISPLAY ALL STUDENTS RECORDS
-    3. SEARCH STUDENT RECORD
-    4. MODIFY STUDENT RECORD
-    5. DELETE STUDENT RECORD
-    6. BACK TO MAIN MENU
+  01. RESULT MENU
+  02. ENTRY/EDIT MENU  [Password Protected]
+  03. EXIT
 
-    Please Enter Your Choice (1-6):
+  Please Select Your Option (1-3) :
 ```
 
 ### Result Menu
 ```
-        RESULT MENU
+  RESULT MENU
 
-    1. Class Result
-    2. Student Report Card
-    3. Back to Main Menu
+  1. Class Result          (Tabular View)
+  2. Student Report Card   (By Roll Number)
+  3. Class Statistics      (Analytics)
+  4. Sort & Display Records
+  5. Export Report to File
+  6. Back to Main Menu
 
-    Enter Choice (1/2/3)?
+  Enter Choice (1-6) :
+```
+
+### Entry / Edit Menu *(requires password)*
+```
+  ENTRY / EDIT MENU
+
+  1. CREATE STUDENT RECORD
+  2. DISPLAY ALL STUDENTS RECORDS
+  3. SEARCH STUDENT RECORD  (By Roll Number)
+  4. SEARCH STUDENT RECORD  (By Name)
+  5. MODIFY STUDENT RECORD
+  6. DELETE STUDENT RECORD
+  7. BACK TO MAIN MENU
+
+  Please Enter Your Choice (1-7) :
+```
+
+### Sort Sub-Menu
+```
+  SORT RECORDS BY :
+
+  1. Percentage   (Highest First)
+  2. Name         (Alphabetical A-Z)
+  3. Roll Number  (Ascending)
+
+  Enter Choice (1/2/3) :
 ```
 
 ---
 
-## 📥📤 Input / Output Examples
+## Input / Output Examples
 
 ---
 
-### 1. Adding a Student Record
+### Adding a Student Record
+**Path:** Main Menu `2` → password `admin123` → `1`
 
-**Navigation:** `Main Menu → 2 (Entry/Edit Menu) → 1 (Create Student Record)`
-
-**Input:**
 ```
-Enter The roll number of student: 101
+ Enter The Roll Number of Student : 101
+ Enter The Name of Student        : Rahul Sharma
+ Enter Marks in Physics       (0-100) : 78
+ Enter Marks in Chemistry     (0-100) : 85
+ Enter Marks in Maths         (0-100) : 90
+ Enter Marks in English       (0-100) : 72
+ Enter Marks in Computer Sci. (0-100) : 95
 
-Enter The Name of student: Rahul Sharma
-
-Enter The marks in physics out of 100 : 78
-Enter The marks in chemistry out of 100 : 85
-Enter The marks in maths out of 100 : 90
-Enter The marks in english out of 100 : 72
-Enter The marks in computer science out of 100 : 95
+ Student record Has Been Created Successfully!
 ```
 
-**Output:**
+**Invalid marks (validation in action):**
 ```
-Student record Has Been Created
-[Press ENTER to continue]
+ Enter Marks in Physics (0-100) : 110
+   [!] Invalid! Marks must be between 0 and 100.
+ Enter Marks in Physics (0-100) :
 ```
 
-> The record is saved to `student.dat`. The percentage (84.00%) and grade (A) are automatically calculated.
-
----
-
-### 2. Displaying All Records
-
-**Navigation:** `Main Menu → 2 (Entry/Edit Menu) → 2 (Display All Students Records)`
-
-**Input:** *(No input required — reads directly from file)*
-
-**Output:**
+**Duplicate roll number:**
 ```
-        DISPLAY ALL RECORD !!!
-
-Roll number of student : 101
-Name of student : Rahul Sharma
-Marks in Physics : 78
-Marks in Chemistry : 85
-Marks in Maths : 90
-Marks in English : 72
-Marks in Computer Science : 95
-Percentage of student is  : 84.00
-Grade of student is : A
-
-====================================
-
-Roll number of student : 102
-Name of student : Priya Verma
-Marks in Physics : 45
-Marks in Chemistry : 50
-Marks in Maths : 38
-Marks in English : 55
-Marks in Computer Science : 42
-Percentage of student is  : 46.00
-Grade of student is : C
-
-====================================
-[Press ENTER to continue]
+ [!] Roll Number 101 already exists! Record NOT saved.
+     Use the Modify option to update an existing record.
 ```
 
 ---
 
-### 3. Searching a Student by Roll Number
+### Password Protection
+**Path:** Main Menu `2`
+```
+  Enter Admin Password : ********
 
-**Navigation:** `Main Menu → 2 (Entry/Edit Menu) → 3 (Search Student Record)`
+  [!] Incorrect Password! Access Denied.
+```
+*Correct password (`admin123`) opens the Entry/Edit menu.*
 
-**Input:**
-```
-Please Enter The roll number: 101
-```
+---
 
-**Output (Record Found):**
+### Displaying All Records
+**Path:** Main Menu `2` → `admin123` → `2`
 ```
-Roll number of student : 101
-Name of student : Rahul Sharma
-Marks in Physics : 78
-Marks in Chemistry : 85
-Marks in Maths : 90
-Marks in English : 72
-Marks in Computer Science : 95
-Percentage of student is  : 84.00
-Grade of student is : A
-[Press ENTER to continue]
-```
+         DISPLAY ALL RECORDS
 
-**Output (Record Not Found):**
-```
-record not exist
-[Press ENTER to continue]
+ Roll Number          : 101
+ Name                 : Rahul Sharma
+ Marks in Physics     : 78
+ Marks in Chemistry   : 85
+ Marks in Maths       : 90
+ Marks in English     : 72
+ Marks in Comp. Sci.  : 95
+ Percentage           : 84.00%
+ Grade                : A
+
+ ====================================
+
+ Total Records : 1
 ```
 
 ---
 
-### 4. Modifying a Student Record
-
-**Navigation:** `Main Menu → 2 (Entry/Edit Menu) → 4 (Modify Student Record)`
-
-**Input (Step 1 — Enter roll number to modify):**
+### Search by Roll Number
+**Path:** Main Menu `2` → `admin123` → `3`
 ```
-Please Enter The roll number: 101
-```
+  Please Enter The Roll Number : 101
 
-**Output (shows existing data):**
-```
-Roll number of student : 101
-Name of student : Rahul Sharma
-Marks in Physics : 78
-Marks in Chemistry : 85
-Marks in Maths : 90
-Marks in English : 72
-Marks in Computer Science : 95
-Percentage of student is  : 84.00
-Grade of student is : A
-
-Please Enter The New Details of student
+ Roll Number          : 101
+ Name                 : Rahul Sharma
+ ...
+ Percentage           : 84.00%
+ Grade                : A
 ```
 
-**Input (Step 2 — Enter updated data):**
+**Not found:**
 ```
-Enter The roll number of student: 101
-
-Enter The Name of student: Rahul Sharma
-
-Enter The marks in physics out of 100 : 88
-Enter The marks in chemistry out of 100 : 91
-Enter The marks in maths out of 100 : 94
-Enter The marks in english out of 100 : 80
-Enter The marks in computer science out of 100 : 97
-```
-
-**Output:**
-```
-     Record Updated
-[Press ENTER to continue]
-```
-
-**Output (if roll number does not exist):**
-```
- Record Not Found
-[Press ENTER to continue]
+ Record not found for Roll Number : 999
 ```
 
 ---
 
-### 5. Deleting a Student Record
-
-**Navigation:** `Main Menu → 2 (Entry/Edit Menu) → 5 (Delete Student Record)`
-
-**Input:**
+### Search by Name (partial, case-insensitive)
+**Path:** Main Menu `2` → `admin123` → `4`
 ```
-Please Enter The roll number: 102
+ Enter Name or Keyword to Search : rahul
+
+ Search Results for "rahul" :
+ =========================================
+ Roll Number          : 101
+ Name                 : Rahul Sharma
+ ...
+ Percentage           : 84.00%
+ Grade                : A
+
+ ====================================
 ```
+> Searching `"rahul"` matches `"Rahul Sharma"`, `"RAHUL"`, `"Rahul Verma"` etc.
 
-**Output:**
+**Not found:**
 ```
-    Record Deleted ..
-[Press ENTER to continue]
-```
-
-> **How it works internally:** The program copies all records *except* the deleted one into a temporary file `Temp.dat`, then replaces `student.dat` with it.
-
----
-
-### 6. Viewing Class Result (Tabular)
-
-**Navigation:** `Main Menu → 1 (Result Menu) → 1 (Class Result)`
-
-**Input:** *(No input required)*
-
-**Output:**
-```
-        ALL STUDENTS RESULT
-
-=============================================================
-R.No       Name          P   C   M   E   CS   %age   Grade
-=============================================================
-101      Rahul Sharma    88  91  94  80  97   90.00    A
-103      Anita Singh     55  60  48  65  52   56.00    B
-104      Mohit Kumar     30  28  35  40  25   31.60    F
-=============================================================
-[Press ENTER to continue]
-```
-
-#### Viewing Individual Student Report Card
-
-**Navigation:** `Main Menu → 1 (Result Menu) → 2 (Student Report Card)`
-
-**Input:**
-```
-Enter Roll Number Of Student : 103
-```
-
-**Output:**
-```
-Roll number of student : 103
-Name of student : Anita Singh
-Marks in Physics : 55
-Marks in Chemistry : 60
-Marks in Maths : 48
-Marks in English : 65
-Marks in Computer Science : 52
-Percentage of student is  : 56.00
-Grade of student is : B
-[Press ENTER to continue]
+ No records found matching "xyz"
 ```
 
 ---
 
-## 💾 Data Storage
+### Class Result (Tabular)
+**Path:** Main Menu `1` → `1`
+```
+         ALL STUDENTS RESULT
 
-- All records are stored in a **binary file** named `student.dat` in the same directory as the executable.
-- The file is created automatically when the first record is added.
-- Records are stored using C++ `fstream` with binary I/O (`ios::binary`).
-- The file persists between program runs — your data is saved permanently.
+ ================================================================
+  R.No  Name                    P    C    M    E   CS     %age  Grade
+ ================================================================
+ 101    Rahul Sharma            78   85   90   72   95    84.00      A
+ 102    Priya Verma             45   50   38   55   42    46.00      C
+ 103    Anita Singh             60   72   68   75   80    71.00      A
+ ================================================================
+```
 
 ---
 
-## 👤 Author
+### Class Statistics & Analytics
+**Path:** Main Menu `1` → `3`
+```
+         CLASS STATISTICS & ANALYTICS
+
+ =============================================================
+ Total Students              : 3
+ Class Average               : 67.00%
+ Class Topper                : Anita Singh  (71.00%)
+ Lowest Scorer               : Priya Verma  (46.00%)
+ Students Passed             : 2  (66.7%)
+ Students Failed             : 1
+ =============================================================
+ Grade Distribution :
+   Grade A  (>= 60%) : 2 student(s)
+   Grade B  (>= 50%) : 0 student(s)
+   Grade C  (>= 33%) : 1 student(s)
+   Grade F  (<  33%) : 0 student(s)
+ =============================================================
+ Subject-wise Toppers :
+   Physics          : Rahul Sharma  (78 marks)
+   Chemistry        : Anita Singh   (72 marks)
+   Maths            : Rahul Sharma  (90 marks)
+   English          : Anita Singh   (75 marks)
+   Computer Science : Anita Singh   (80 marks)
+ =============================================================
+```
+
+---
+
+### Sort Records
+**Path:** Main Menu `1` → `4` → choose sort type
+
+**Sorted by Percentage (choice 1):**
+```
+  SORTED BY PERCENTAGE (Highest First)
+
+ ================================================================
+  R.No  Name                    P    C    M    E   CS     %age  Grade
+ ================================================================
+ 103    Anita Singh             60   72   68   75   80    71.00      A
+ 101    Rahul Sharma            78   85   90   72   95    84.00      A
+ 102    Priya Verma             45   50   38   55   42    46.00      C
+ ================================================================
+```
+
+---
+
+### Export Report to File
+**Path:** Main Menu `1` → `5`
+```
+ [SUCCESS] Report exported to 'student_report.txt'!
+           File is saved in the same folder as the program.
+```
+
+**Contents of `student_report.txt`:**
+```
+ ================================================================
+          STUDENT REPORT CARD MANAGEMENT SYSTEM
+                     Exported Report
+ ================================================================
+  R.No  Name                  PHY  CHM  MTH  ENG   CS     %age  Grade
+ ================================================================
+ 101    Rahul Sharma           78   85   90   72   95    84.00      A
+ 103    Anita Singh            60   72   68   75   80    71.00      A
+ ================================================================
+ Class Average  : 77.50%
+ Total Students : 2
+ ================================================================
+   Generated by: Student Report Card Management System
+   Author      : Poonam Mahawar, IIIT Bhagalpur
+```
+
+---
+
+### Modify a Record
+**Path:** Main Menu `2` → `admin123` → `5` → enter roll number
+
+```
+  Please Enter The Roll Number : 101
+
+ Roll Number          : 101
+ Name                 : Rahul Sharma
+ ...
+
+ Please Enter The New Details of Student:
+
+ Enter The Roll Number of Student : 101
+ ...
+
+      Record Updated Successfully!
+```
+
+**Not found:**
+```
+ Record Not Found for Roll Number : 999
+```
+
+---
+
+### Delete a Record
+**Path:** Main Menu `2` → `admin123` → `6` → enter roll number
+
+```
+  Please Enter The Roll Number : 102
+
+      Record Deleted Successfully!
+```
+
+**Not found:**
+```
+      Record Not Found for Roll Number : 999
+```
+
+---
+
+## Data Storage
+
+| File | Purpose |
+|---|---|
+| `student.dat` | Binary file — stores all student records persistently |
+| `student_report.txt` | Text file — generated when you choose Export Report |
+| `Temp.dat` | Temporary file used during delete operation (auto-deleted) |
+
+---
+
+## C++ Concepts Used
+
+- Classes, Objects, Encapsulation, Accessor (getter) functions
+- Binary File I/O (`ifstream`, `ofstream`, `fstream`, `ios::binary`)
+- Input validation with `do-while` loops
+- Bubble Sort algorithm (in-memory array sorting)
+- Case-insensitive string search (`strstr`, `tolower`, `<cctype>`)
+- Password masking with `_getch()` from `<conio.h>`
+- `iomanip` for formatted console output (`setw`, `setprecision`, `left/right`)
+
+---
+
+## Author
 
 **Poonam Mahawar**  
 IIIT Bhagalpur
