@@ -413,3 +413,16 @@ Or simply **double-click `student_report.exe`** in File Explorer.
 
 **Poonam Mahawar**  
 IIIT Bhagalpur
+
+## Record entry and tests
+
+Enter a positive roll number, a nonblank name up to 49 bytes, and five whole marks from 0 to 100. Invalid fields prompt again. Changing a roll number to one already in use leaves the original record intact.
+
+Run the regression tests from the project root with MinGW in PowerShell. Use a new directory for the temporary data file.
+
+```powershell
+g++ -std=c++11 tests/records.cpp -o records.exe
+New-Item -ItemType Directory record-test
+Set-Location record-test
+..\records.exe
+```

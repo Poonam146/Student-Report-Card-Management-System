@@ -1,3 +1,6 @@
+#include <sstream>
+#include <string>
+#include <limits>
 //***************************************************************
 //                   HEADER FILES USED IN PROJECT
 //****************************************************************
@@ -35,7 +38,7 @@ class student
     void calculate();   // Private: auto-called after getdata()
 
 public:
-    void        getdata();           // Accept student data (with validation)
+    bool        getdata();           // Accept student data (with validation)
     void        showdata()     const; // Display full record
     void        show_tabular() const; // Display in one-line tabular format
 
@@ -71,52 +74,45 @@ void student::calculate()
 //    NEW: Input validation ensures marks are within 0-100
 //****************************************************************
 
-void student::getdata()
+static bool readNumber(const char* prompt, int low, int high, int& value)
 {
-    cout << "\n Enter The Roll Number of Student : ";
-    cin  >> rollno;
+    string line;
+    while (cout << prompt && getline(cin, line))
+    {
+        istringstream input(line);
+        char extra;
+        int number;
+        if ((input >> number) && !(input >> extra) && number >= low && number <= high)
+        {
+            value = number;
+            return true;
+        }
+        cout << "Enter a whole number from " << low << " to " << high << ".\n";
+    }
+    return false;
+}
 
-    cout << "\n Enter The Name of Student        : ";
-    cin.ignore();
-    cin.getline(name, 50);
-
-    // ----- Marks entry with validation (0 - 100) -----
-    do {
-        cout << "\n Enter Marks in Physics       (0-100) : ";
-        cin  >> p_marks;
-        if (p_marks < 0 || p_marks > 100)
-            cout << "   [!] Invalid! Marks must be between 0 and 100.\n";
-    } while (p_marks < 0 || p_marks > 100);
-
-    do {
-        cout << "\n Enter Marks in Chemistry     (0-100) : ";
-        cin  >> c_marks;
-        if (c_marks < 0 || c_marks > 100)
-            cout << "   [!] Invalid! Marks must be between 0 and 100.\n";
-    } while (c_marks < 0 || c_marks > 100);
-
-    do {
-        cout << "\n Enter Marks in Maths         (0-100) : ";
-        cin  >> m_marks;
-        if (m_marks < 0 || m_marks > 100)
-            cout << "   [!] Invalid! Marks must be between 0 and 100.\n";
-    } while (m_marks < 0 || m_marks > 100);
-
-    do {
-        cout << "\n Enter Marks in English       (0-100) : ";
-        cin  >> e_marks;
-        if (e_marks < 0 || e_marks > 100)
-            cout << "   [!] Invalid! Marks must be between 0 and 100.\n";
-    } while (e_marks < 0 || e_marks > 100);
-
-    do {
-        cout << "\n Enter Marks in Computer Sci. (0-100) : ";
-        cin  >> cs_marks;
-        if (cs_marks < 0 || cs_marks > 100)
-            cout << "   [!] Invalid! Marks must be between 0 and 100.\n";
-    } while (cs_marks < 0 || cs_marks > 100);
-
-    calculate();   // Auto-compute percentage and grade
+bool student::getdata()
+{
+    if (!readNumber("\n Roll number: ", 1, numeric_limits<int>::max(), rollno))
+        return false;
+    string line;
+    for (;;)
+    {
+        cout << "\n Student name (1-49 bytes): ";
+        if (!getline(cin, line)) return false;
+        if (line.size() < sizeof(name) && line.find_first_not_of(" \t\r") != string::npos)
+            break;
+    }
+    strcpy(name, line.c_str());
+    if (!readNumber("\n Physics (0-100): ", 0, 100, p_marks) ||
+        !readNumber("\n Chemistry (0-100): ", 0, 100, c_marks) ||
+        !readNumber("\n Maths (0-100): ", 0, 100, m_marks) ||
+        !readNumber("\n English (0-100): ", 0, 100, e_marks) ||
+        !readNumber("\n Computer Science (0-100): ", 0, 100, cs_marks))
+        return false;
+    calculate();
+    return true;
 }
 
 //***************************************************************
@@ -201,7 +197,7 @@ int main()
         cout << "\n\n\t 02. ENTRY/EDIT MENU  [Password Protected]";
         cout << "\n\n\t 03. EXIT";
         cout << "\n\n\t Please Select Your Option (1-3) : ";
-        cin  >> ch;
+        if (!(cin >> ch)) exit(0);
         switch (ch)
         {
             case '1': result();      break;
@@ -280,7 +276,8 @@ bool verify_password()
 void write_student()
 {
     student st;
-    st.getdata();
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    if (!st.getdata()) return;
 
     // Duplicate roll number check
     if (rollno_exists(st.retrollno()))
@@ -288,7 +285,6 @@ void write_student()
         cout << "\n\n [!] Roll Number " << st.retrollno()
              << " already exists! Record NOT saved.";
         cout << "\n     Use the Modify option to update an existing record.";
-        cin.ignore();
         cin.get();
         return;
     }
@@ -297,7 +293,6 @@ void write_student()
     outFile.write(reinterpret_cast<char*>(&st), sizeof(student));
     outFile.close();
     cout << "\n\n Student record Has Been Created Successfully!";
-    cin.ignore();
     cin.get();
 }
 
@@ -432,14 +427,20 @@ void modify_student(int n)
         cin.ignore(); cin.get();
         return;
     }
-    while (!File.eof() && !found)
+    while (!found && File.read(reinterpret_cast<char*>(&st), sizeof(student)))
     {
-        File.read(reinterpret_cast<char*>(&st), sizeof(student));
         if (st.retrollno() == n)
         {
             st.showdata();
             cout << "\n\n Please Enter The New Details of Student:\n";
-            st.getdata();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            if (!st.getdata()) return;
+            if (st.retrollno() != n && rollno_exists(st.retrollno()))
+            {
+                cout << "\n Roll number already exists. Record unchanged.";
+                cin.get();
+                return;
+            }
             int pos = (-1) * static_cast<int>(sizeof(st));
             File.seekp(pos, ios::cur);
             File.write(reinterpret_cast<char*>(&st), sizeof(student));
@@ -450,7 +451,7 @@ void modify_student(int n)
     File.close();
     if (!found)
         cout << "\n\n Record Not Found for Roll Number : " << n;
-    cin.ignore();
+    if (!found) cin.ignore();
     cin.get();
 }
 
@@ -670,7 +671,7 @@ void sort_records()
     cout << "\n\n\t 2. Name         (Alphabetical A-Z)";
     cout << "\n\n\t 3. Roll Number  (Ascending)";
     cout << "\n\n\t Enter Choice (1/2/3) : ";
-    cin  >> ch;
+    if (!(cin >> ch)) exit(0);
 
     // Bubble Sort (in-memory)
     for (int i = 0; i < count - 1; i++)
@@ -805,7 +806,7 @@ void result()
     cout << "\n\n\t 5. Export Report to File";
     cout << "\n\n\t 6. Back to Main Menu";
     cout << "\n\n\n\t Enter Choice (1-6) : ";
-    cin  >> ch;
+    if (!(cin >> ch)) exit(0);
     system("cls");
     switch (ch)
     {
@@ -862,7 +863,7 @@ void entry_menu()
     cout << "\n\n\t 6. DELETE STUDENT RECORD";
     cout << "\n\n\t 7. BACK TO MAIN MENU";
     cout << "\n\n\t Please Enter Your Choice (1-7) : ";
-    cin  >> ch;
+    if (!(cin >> ch)) exit(0);
     system("cls");
     switch (ch)
     {
